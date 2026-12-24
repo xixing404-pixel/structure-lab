@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>结构小实验 · Stack & Queue</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#e8e8f5;background:#111321;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0}main{max-width:960px;margin:auto;padding:32px 20px 56px}
+h1{font-size:clamp(1.8rem,5vw,2.8rem);margin:0 0 8px}h2{margin:0 0 12px;font-size:1.1rem}
+p{line-height:1.6;color:#bdc3dc}.eyebrow{color:#b5a5ff;letter-spacing:.12em;font-weight:700}
+.panel{background:#1b1e30;border:1px solid #353a55;border-radius:18px;padding:20px;margin-top:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+input,button{font:inherit;border-radius:10px;padding:10px 14px;border:1px solid #515a7d}
+button{background:#292e49;color:white;cursor:pointer}
+button[aria-pressed=true]{background:#7159cb}
+input{background:#101321;color:white}
+.track{display:flex;gap:10px;overflow:auto;min-height:90px;padding:15px 0}
+.item{background:#30294c;border:1px solid #9285d2;border-radius:10px;padding:14px;min-width:90px;text-align:center;overflow-wrap:anywhere}
+small{color:#bdc3dc}
+</style></head><body><main>
+<div class="eyebrow">STRUCTURE LAB / 离线学习</div><h1>结构小实验</h1>
+<p>动手观察栈的后进先出与队列的先进先出。数据只在当前页面内存中，刷新后清空。</p>
+<section class="panel"><div class="row">
+<button id="stack" aria-pressed="true">栈 Stack</button><button id="queue" aria-pressed="false">队列 Queue</button>
+</div><p id="explain"></p><small>切换结构保留各自的内容，最多各 10 项。</small></section>
+<section class="panel"><div class="row">
+<label>新值（1–16 字符）<br><input id="entry" maxlength="16" placeholder="例如 A" autocomplete="off"></label>
+<button id="add">入栈</button><button id="remove">出栈</button>
+<button id="sample">载入示例（替换）</button><button id="clear">清空当前结构</button>
+</div><p id="status" role="status" aria-live="polite"></p></section>
+<section class="panel"><h2>当前结构</h2><p id="caption"></p><div id="track" class="track"></div></section>
+<p><small>仅在本页面内运行，刷新后清空。每种结构最多 10 项。</small></p>
+</main><script>
+const $=id=>document.getElementById(id);
+let mode='stack', store={stack:[],queue:[]};
+function say(t){$('status').textContent=t}
+function render(){
+const a=store[mode], s=mode==='stack';
+$('stack').setAttribute('aria-pressed',s); $('queue').setAttribute('aria-pressed',!s);
+$('add').textContent=s?'入栈':'入队'; $('remove').textContent=s?'出栈':'出队';
+$('caption').textContent=(s?'栈底 → 栈顶（右侧进出）':'队首 → 队尾（左出右入）')+' · '+a.length+'/10';
+const track=$('track'); track.replaceChildren();
+if(!a.length) track.textContent='（空）';
+a.forEach(v=>{const box=document.createElement('div'); box.className='item'; box.textContent=v; track.appendChild(box)});
+}
+$('stack').onclick=()=>{mode='stack';render();say('已切换到栈')};
+$('queue').onclick=()=>{mode='queue';render();say('已切换到队列')};
+$('add').onclick=()=>{
+const v=$('entry').value.trim(), a=store[mode];
+if(!v){say('请输入非空值');return}
+if(a.length>=10){say('最多 10 项');return}
+a.push(v); $('entry').value=''; render(); say('已加入：'+v);
+};
+$('remove').onclick=()=>{
+const a=store[mode]; if(!a.length){say('结构为空');return}
+const v=mode==='stack'?a.pop():a.shift(); render(); say('已移除：'+v);
+};
+$('sample').onclick=()=>{store[mode]=['A','B','C'];render();say('已载入示例')};
+$('clear').onclick=()=>{store[mode]=[];render();say('已清空当前结构')};
+$('entry').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing) $('add').click()};
+render(); say('准备就绪');
+</script></body></html>
